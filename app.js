@@ -1,7 +1,10 @@
 // Filter product sections by category chips + live search by product name.
-// Order links (اطلب الآن): Sawa9ly button opens the in-page fill form directly
-// (product preselected, total after commission, name/phone/wilaya/commune),
-// never opens the Sawa9ly app. r=114725 kept in saved order.
+// Order links (اطلب الآن): Sawa9ly button opens the Sawa9ly app directly
+// with the product preselected (r=114725). If the app is not installed,
+// the in-page fill form opens (name/phone/wilaya/commune, total after
+// commission) and the order is saved to Supabase public.orders.
+// v24: "اطلب الآن" opens the Sawa9ly app directly (product + r=114725),
+// in-page form + Supabase save as fallback when the app is absent.
 // v20: Supabase orders insert (public.orders) + WhatsApp fallback kept;
 // LTR numbers without spaces; single-line final price; no clipped cart;
 // no horizontal scroll; ?order= opens the form instantly.
@@ -115,9 +118,9 @@
   if (stickyClose) stickyClose.addEventListener('click', function () { dismissed = true; sticky.hidden = true; });
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  // In-page product + order form for Sawa9ly (La Casa-style flow, inside this page).
-  // Sawa9ly buttons do NOT open sawa9ly.app (login screen) and do NOT use the app
-  // as primary path: they show the product (image, name, price) + order form
+  // In-page product + order form for Sawa9ly (fallback inside this page):
+  // Sawa9ly buttons first try to open the Sawa9ly app directly; when the app
+  // is not installed, this form shows (image, name, price) + order form
   // (full name, phone, optional second phone, wilaya, commune), then success.
   // The Sawa9ly product URL with r=114725 is kept in the saved order record
   // for tracking. La Casa buttons keep their plain direct links and are not
@@ -267,15 +270,16 @@
 
   document.querySelectorAll('.order-btn').forEach(function (link) {
     var store = link.dataset.store || '';
-    // Karim's rule: Sawa9ly button behaves like La Casa's fill form:
-    // it opens the in-page order form directly (product preselected, total
-    // after commission), never the Sawa9ly app. r=114725 stays in the saved
-    // order url for tracking. La Casa keeps its plain direct link: its own
-    // site already shows the same product + fill form.
+    // Karim's rule (11 Dec 2026): the Sawa9ly "اطلب الآن" button opens the
+    // Sawa9ly app directly with the product preselected (r=114725 kept).
+    // If the app is NOT installed / does not open, the customer stays on
+    // this page and fills the in-page order form, and the order is saved
+    // to Supabase public.orders exactly as before (total after commission).
+    // The shown commission (+500 light / +1000 heavy) is unchanged.
+    // La Casa keeps its plain direct link and is not intercepted here.
     if (store !== 'sawa9ly') return;
     link.addEventListener('click', function (event) {
-      // Prevent default navigation so the form opens instantly without
-      // asking the user to choose an external app first.
+      // Prevent the plain https navigation so we can try the app first.
       event.preventDefault();
       event.stopPropagation();
       var card = link.closest('.card');
@@ -292,10 +296,29 @@
         id: link.dataset.productId || '',
         img: imgEl ? imgEl.src : ''
       };
-      // Open the in-page order form immediately. No app intent, no delay:
-      // the form shows name, phone, optional phone2, wilaya, commune,
-      // the chosen product and the total after commission.
-      showProductOrder(product);
+      // No product id -> cannot deep-link the app: straight to the form.
+      if (!product.id) { showProductOrder(product); return; }
+      // 1) Try to open the Sawa9ly app directly with the product preselected.
+      var appOpened = false;
+      function onVis() { if (document.hidden) appOpened = true; }
+      document.addEventListener('visibilitychange', onVis);
+      try {
+        window.location.href = 'intent://sawa9ly.app/product/' + product.id + '?r=114725#Intent;scheme=https;package=dz.sawa9ly;end';
+      } catch (e) {}
+      // 2) Fallback: app not installed / did not take over -> the in-page
+      // order form (name, phone, wilaya, commune, product + total after
+      // commission) opens on this page; the order is saved to Supabase.
+      var fallbackTimer = setTimeout(function () {
+        document.removeEventListener('visibilitychange', onVis);
+        if (!appOpened && !document.hidden) { showProductOrder(product); }
+      }, 2500);
+      // Page hidden = the app took over: cancel the form fallback.
+      document.addEventListener('visibilitychange', function cancelFallback() {
+        if (document.hidden) {
+          clearTimeout(fallbackTimer);
+          document.removeEventListener('visibilitychange', cancelFallback);
+        }
+      });
     });
   });
 
