@@ -1,8 +1,10 @@
 // Filter product sections by category chips + live search by product name.
-// Order links (اطلب الآن): Karim's rule — Sawa9ly button behaves exactly
-// like La Casa: pressing it opens the in-page fill form directly (product
-// preselected, total after commission, name/phone/wilaya/commune), never
-// opens the Sawa9ly app (no intent, no delay). r=114725 kept in saved order.
+// Order links (اطلب الآن): Sawa9ly button opens the in-page fill form directly
+// (product preselected, total after commission, name/phone/wilaya/commune),
+// never opens the Sawa9ly app. r=114725 kept in saved order.
+// v20: Supabase orders insert (public.orders) + WhatsApp fallback kept;
+// LTR numbers without spaces; single-line final price; no clipped cart;
+// no horizontal scroll; ?order= opens the form instantly.
 (function () {
 
   /* ===== Facebook / Instagram in-app browser helper =====
@@ -135,6 +137,111 @@
   var orderProductPrice = document.getElementById('order-product-price');
   var selectedProduct = { name: '', price: '', url: '', id: '', img: '' };
 
+  /* ===== Supabase: save confirmed orders into public.orders =====
+     Config lives in supabase-config.js (public anon key, RLS protected).
+     Karim pastes the anon public key there from the Supabase dashboard —
+     never send it in chat. For testing, the key can also come from
+     ?sbkey=<key> (saved to localStorage on this phone only) or ?configure
+     (prompt once on this phone). WhatsApp stays as fallback until the first
+     test order is verified in the table. */
+  function sbConfig() {
+    var url = (typeof window !== 'undefined' && window.SUPABASE_URL) ? String(window.SUPABASE_URL) : '';
+    var key = (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) ? String(window.SUPABASE_ANON_KEY).trim() : '';
+    var table = (typeof window !== 'undefined' && window.SUPABASE_TABLE) ? String(window.SUPABASE_TABLE) : 'orders';
+    var cols = (typeof window !== 'undefined' && window.SUPABASE_COLUMNS) ? window.SUPABASE_COLUMNS : null;
+    try {
+      var qk = new URLSearchParams(window.location.search).get('sbkey');
+      if (qk && qk.trim()) { key = qk.trim(); localStorage.setItem('sawa9ly_sb_key', key); }
+      if (!key) { var saved = localStorage.getItem('sawa9ly_sb_key') || ''; if (saved) key = saved; }
+    } catch (e) {}
+    return { url: url, key: key, table: table, cols: cols };
+  }
+  try {
+    if (new URLSearchParams(window.location.search).has('configure')) {
+      var nk = window.prompt('الصق مفتاح anon العام من لوحة Supabase (Project Settings -> API)', '');
+      if (nk && nk.trim()) localStorage.setItem('sawa9ly_sb_key', nk.trim());
+    }
+  } catch (e) {}
+  function sbPayload(o) {
+    var c = sbConfig();
+    var cols = c.cols || {};
+    function col(k, d) { return cols[k] || d; }
+    var productsText = '';
+    var qtyTotal = 0;
+    var beforeTotal = 0;
+    var afterTotal = 0;
+    var commTotal = 0;
+    if (o.items && o.items.length) {
+      var parts = [];
+      o.items.forEach(function (it) {
+        var q = Number(it.qty || 1);
+        var pn = Number(it.priceNum || 0);
+        var bn = Number(it.beforeNum || 0);
+        var cm = Number(it.commission || 500);
+        qtyTotal += q; beforeTotal += bn * q; afterTotal += pn * q; commTotal += cm * q;
+        parts.push(String(it.name || it.product || '') + ' x' + q + ' = ' + pn * q + ' DZD');
+      });
+      productsText = parts.join(' | ');
+    } else {
+      var q1 = Number(o.qty_num || 1);
+      var p1 = Number(o.priceNum || 0);
+      var b1 = Number(o.beforeNum || 0);
+      var c1 = Number(o.commission || 500);
+      qtyTotal = q1; beforeTotal = b1 * q1; afterTotal = p1 * q1; commTotal = c1 * q1;
+      productsText = String(o.product || '') + ' x' + q1;
+    }
+    var payload = {};
+    payload[col('name', 'name')] = o.name;
+    payload[col('phone', 'phone')] = o.phone;
+    payload[col('phone2', 'phone2')] = o.phone2 || '';
+    payload[col('wilaya', 'wilaya')] = o.wilaya;
+    payload[col('commune', 'commune')] = o.commune;
+    payload[col('products', 'products')] = productsText;
+    payload[col('quantity', 'quantity')] = qtyTotal;
+    payload[col('total_before', 'total_before')] = beforeTotal;
+    payload[col('commission', 'commission')] = commTotal;
+    payload[col('total_after', 'total_after')] = afterTotal;
+    payload[col('referral', 'referral')] = 'r=114725';
+    payload[col('referral_url', 'referral_url')] = o.url || '';
+    payload[col('status', 'status')] = 'new';
+    payload[col('source', 'source')] = 'landing';
+    return payload;
+  }
+  function saveOrderToSupabase(o) {
+    var c = sbConfig();
+    if (!c.url || !c.key) return Promise.resolve({ ok: false, reason: 'no_key' });
+    var url = c.url.replace(/\/$/, '') + '/rest/v1/' + encodeURIComponent(c.table);
+    var body;
+    try { body = sbPayload(o); } catch (e) { return Promise.resolve({ ok: false, reason: 'payload_error' }); }
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 10000) : null;
+    return fetch(url, {
+      method: 'POST',
+      headers: {
+        'apikey': c.key,
+        'Authorization': 'Bearer ' + c.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (resp) {
+      if (timer) clearTimeout(timer);
+      return resp.text().then(function (txt) {
+        var ok = resp.ok;
+        try { localStorage.setItem('sawa9ly_sb_last', JSON.stringify({ ok: ok, status: resp.status, body: txt.slice(0, 800), at: new Date().toISOString() })); } catch (e) {}
+        if (ok) return { ok: true };
+        return { ok: false, status: resp.status, body: txt.slice(0, 300) };
+      });
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      try { localStorage.setItem('sawa9ly_sb_last', JSON.stringify({ ok: false, reason: 'network', at: new Date().toISOString() })); } catch (e) {}
+      return { ok: false, reason: 'network' };
+    });
+  }
+  function orderSbStatusEl() { return document.getElementById('order-sb-status'); }
+
+
   function showProductOrder(product) {
     if (!orderModal) return;
     selectedProduct = product || { name: '', price: '', url: '', id: '', img: '' };
@@ -215,13 +322,16 @@
         : fmtNum((selectedProduct.priceNum || 0) * (singleQty || 1)) + ' دج';
       var order = {
         product: selectedProduct.name,
-        price: selectedProduct.price, // after commission (customer total per piece)
+        price: selectedProduct.price,
         price_before_commission: selectedProduct.beforeNum ? fmtNum(selectedProduct.beforeNum) + ' دج' : '',
         commission: selectedProduct.commission || 0,
         qty: selectedProduct.cartMode ? 'cart' : String(singleQty || 1),
+        qty_num: selectedProduct.cartMode ? 0 : (singleQty || 1),
+        priceNum: selectedProduct.priceNum || 0,
+        beforeNum: selectedProduct.beforeNum || 0,
         items: selectedProduct.items || null,
         total: totalText,
-        url: selectedProduct.url, // sawa9ly.app link with r=114725, tracking only
+        url: selectedProduct.url,
         name: name,
         phone: phone,
         phone2: phone2,
@@ -234,7 +344,7 @@
         existing.push(order);
         localStorage.setItem('sawa9ly_orders', JSON.stringify(existing));
       } catch (e) {}
-      // Build the order text that Karim receives on WhatsApp.
+      // WhatsApp text (fallback only - never auto-open: FB IAB blocks popups = white page)
       var waLines = [];
       waLines.push('طلب جديد — Sawa9ly DZ');
       waLines.push('الاسم: ' + name);
@@ -257,12 +367,22 @@
       orderForm.hidden = true;
       orderSuccess.hidden = false;
       orderSummary.textContent = (selectedProduct.items ? ('طلب ' + selectedProduct.items.length + ' منتج — ' + (selectedProduct.total || totalText)) : (selectedProduct.name + ' × ' + (singleQty || 1))) + ' — ' + totalText + ' — ' + name + ' — ' + phone + ' — ' + wilaya + ' — ' + commune;
-      // Hand the order to Karim on WhatsApp with the text ready: the customer
-      // just presses send in the chat. Also keep a button on the success screen.
-      try { window.open(waUrl, '_blank'); } catch (e) {}
       var waBtn = document.getElementById('order-wa-btn');
       if (waBtn) { waBtn.href = waUrl; waBtn.hidden = false; }
-      // After a successful cart order, empty the cart so it cannot be re-ordered by mistake.
+      var sbEl = orderSbStatusEl();
+      function sbNote(ok, msg, warn) {
+        if (!sbEl) return;
+        sbEl.hidden = false;
+        sbEl.textContent = msg;
+        sbEl.classList.toggle('warn', !!warn);
+      }
+      // Supabase first, WhatsApp button stays as fallback (same screen, no popup).
+      saveOrderToSupabase(order).then(function (res) {
+        if (res && res.ok) { sbNote(true, 'تم حفظ طلبك في النظام ✓', false); }
+        else { sbNote(false, 'طلبك جاهز — اضغط زر واتساب لإرساله كاحتياط.', true); }
+      }).catch(function () {
+        sbNote(false, 'طلبك جاهز — اضغط زر واتساب لإرساله كاحتياط.', true);
+      });
       if (wasCartMode) { clearCart(); }
     });
   }
@@ -322,7 +442,7 @@
     if (searchInput) searchInput.value = '';
     setFilter('all');
     card.style.display = '';
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Open form instantly (fix #5): no smooth scroll before modal.
     var btn = card.querySelector('.order-btn');
     if (!btn) return;
     var store = btn.dataset.store || '';
@@ -379,7 +499,11 @@
     return m ? parseInt(m, 10) : 0;
   }
   function fmtNum(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    // No thousands spaces: spaces inside numbers break in RTL.
+    return String(Math.max(0, Math.round(Number(n) || 0)));
+  }
+  function priceHTML(n) {
+    return '<span class="num" dir="ltr">' + fmtNum(n) + '</span> دج';
   }
   // Commission is part of the customer's total: light +500 / big +1000 DZD.
   // Card carries data-size="light|big"; data-product-price is the BEFORE price.
@@ -446,7 +570,7 @@
         var nm = document.createElement('strong');
         nm.textContent = it.name;
         var pr = document.createElement('span');
-        pr.textContent = fmtNum(it.priceNum * it.qty) + ' دج';
+        pr.innerHTML = priceHTML(it.priceNum * it.qty);
         var qtyWrap = document.createElement('div');
         qtyWrap.className = 'qty';
         var minus = document.createElement('button');
@@ -466,7 +590,7 @@
         cartItemsEl.appendChild(row);
       });
     }
-    if (cartTotalEl) cartTotalEl.textContent = fmtNum(cartTotalPrice()) + ' دج';
+    if (cartTotalEl) cartTotalEl.innerHTML = priceHTML(cartTotalPrice());
   }
   function setCartQty(id, qty) {
     if (!cart[id]) return;
@@ -519,7 +643,7 @@
     singleQty = Math.max(1, Math.min(10, v));
     if (orderQtyVal) orderQtyVal.textContent = String(singleQty);
     if (selectedProduct && selectedProduct.priceNum) {
-      if (orderProductPrice) orderProductPrice.textContent = fmtNum(selectedProduct.priceNum) + ' دج × ' + singleQty + ' = ' + fmtNum(selectedProduct.priceNum * singleQty) + ' دج';
+      if (orderProductPrice) orderProductPrice.innerHTML = priceHTML(selectedProduct.priceNum) + ' × ' + singleQty + ' = ' + priceHTML(selectedProduct.priceNum * singleQty);
     }
   }
   if (orderQtyMinus) orderQtyMinus.addEventListener('click', function () { setSingleQty(singleQty - 1); });
@@ -572,12 +696,15 @@
       orderItemsList.innerHTML = '';
       entries.forEach(function (it) {
         var li = document.createElement('li');
-        li.textContent = it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج (بعد العمولة +' + (it.commission || 500) + ')';
+        li.innerHTML = '';
+        li.appendChild(document.createTextNode(it.name + ' × ' + it.qty + ' = '));
+        var _span = document.createElement('span'); _span.innerHTML = priceHTML(it.priceNum * it.qty); li.appendChild(_span);
+        li.appendChild(document.createTextNode(' (بعد العمولة، شامل العمولة ' + fmtNum(it.commission || 500) + ' دج)'));
         orderItemsList.appendChild(li);
       });
       var totLi = document.createElement('li');
       totLi.className = 'order-items-total';
-      totLi.textContent = 'المجموع: ' + fmtNum(total) + ' دج';
+      totLi.innerHTML = 'المجموع: ' + priceHTML(total);
       orderItemsList.appendChild(totLi);
       orderItemsList.hidden = false;
     }
