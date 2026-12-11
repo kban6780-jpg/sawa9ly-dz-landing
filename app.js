@@ -141,6 +141,8 @@
     if (orderProductTitle) orderProductTitle.textContent = selectedProduct.name || '';
     if (orderProductPrice) orderProductPrice.textContent = selectedProduct.price || '';
     orderSuccess.hidden = true;
+    var waBtnAtShow = document.getElementById('order-wa-btn');
+    if (waBtnAtShow) waBtnAtShow.hidden = true;
     orderForm.hidden = false;
     orderForm.reset();
     if (orderError) orderError.hidden = true;
@@ -163,7 +165,7 @@
       var imgEl = card ? card.querySelector('img') : null;
       var beforeNum = parsePrice(link.dataset.productPrice || '');
       var finalNum = finalPriceNum(card, beforeNum);
-      showProductOrder({
+      var product = {
         name: link.dataset.productName || (card && card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : ''),
         price: fmtNum(finalNum) + ' دج',
         priceNum: finalNum,
@@ -172,7 +174,22 @@
         url: link.href, // keeps ?r=114725 for tracking
         id: link.dataset.productId || '',
         img: imgEl ? imgEl.src : ''
-      });
+      };
+      // Try to open the Sawa9ly app directly with the product preselected
+      // (r=114725 kept). If the app is not installed / does not open, the
+      // in-page order form appears as fallback after a short wait.
+      var n = 0;
+      document.querySelectorAll('.order-btn').forEach(function (l) { if ((l.dataset.store || '') === 'sawa9ly') n++; });
+      var appOpened = false;
+      function onVis() { if (document.hidden) appOpened = true; }
+      document.addEventListener('visibilitychange', onVis);
+      try {
+        window.location.href = 'intent://sawa9ly.app/product/' + product.id + '?r=114725#Intent;scheme=https;package=dz.sawa9ly;end';
+      } catch (e) {}
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', onVis);
+        if (!appOpened && !document.hidden) { showProductOrder(product); }
+      }, 2500);
     });
   });
 
@@ -218,10 +235,34 @@
         existing.push(order);
         localStorage.setItem('sawa9ly_orders', JSON.stringify(existing));
       } catch (e) {}
+      // Build the order text that Karim receives on WhatsApp.
+      var waLines = [];
+      waLines.push('طلب جديد — Sawa9ly DZ');
+      waLines.push('الاسم: ' + name);
+      waLines.push('الهاتف: ' + phone + (phone2 ? ' / ' + phone2 : ''));
+      waLines.push('الولاية: ' + wilaya);
+      waLines.push('البلدية: ' + commune);
+      if (selectedProduct.items) {
+        waLines.push('المنتجات:');
+        selectedProduct.items.forEach(function (it) {
+          waLines.push('- ' + it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج (قبل العمولة ' + fmtNum(it.beforeNum || it.priceNum) + ' + عمولة ' + (it.commission || 500) + ')');
+        });
+      } else {
+        waLines.push('المنتج: ' + selectedProduct.name + ' × ' + (singleQty || 1) + ' = ' + totalText + ' (قبل العمولة ' + fmtNum(selectedProduct.beforeNum || 0) + ' + عمولة ' + (selectedProduct.commission || 500) + ')');
+      }
+      waLines.push('المجموع (بعد العمولة): ' + totalText);
+      var waUrl = waOrderUrl(waLines);
+      order.wa_url = waUrl;
+
       var wasCartMode = !!selectedProduct.cartMode;
       orderForm.hidden = true;
       orderSuccess.hidden = false;
       orderSummary.textContent = (selectedProduct.items ? ('طلب ' + selectedProduct.items.length + ' منتج — ' + (selectedProduct.total || totalText)) : (selectedProduct.name + ' × ' + (singleQty || 1))) + ' — ' + totalText + ' — ' + name + ' — ' + phone + ' — ' + wilaya + ' — ' + commune;
+      // Hand the order to Karim on WhatsApp with the text ready: the customer
+      // just presses send in the chat. Also keep a button on the success screen.
+      try { window.open(waUrl, '_blank'); } catch (e) {}
+      var waBtn = document.getElementById('order-wa-btn');
+      if (waBtn) { waBtn.href = waUrl; waBtn.hidden = false; }
       // After a successful cart order, empty the cart so it cannot be re-ordered by mistake.
       if (wasCartMode) { clearCart(); }
     });
@@ -349,6 +390,12 @@
   function finalPriceNum(card, beforeNum) {
     return (beforeNum || 0) + commissionFor(card);
   }
+  // Orders go to Karim on WhatsApp with the full order text ready.
+  var WA_NUMBER = '213781438252';
+  function waOrderUrl(lines) {
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
   function clearCart() {
     cart = {};
     saveCart();
