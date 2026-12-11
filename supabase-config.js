@@ -14,20 +14,18 @@ window.SUPABASE_TABLE = "orders";
 
 // أسماء الأعمدة في جدولك (14 خانة) — القيم اليمين داخل "" هي أسماء الأعمدة الحقيقية
 window.SUPABASE_COLUMNS = {
-  name: "name",             // الاسم
-  phone: "phone",           // الهاتف
-  phone2: "phone2",         // هاتف ثانٍ
-  wilaya: "wilaya",         // الولاية
-  commune: "commune",       // البلدية
-  products: "products",     // المنتجات (نص مفصّل)
-  quantity: "quantity",     // الكمية
-  total_before: "total_before", // المجموع قبل العمولة
-  commission: "commission",       // العمولة
-  total_after: "total_after",     // المجموع بعد العمولة
-  referral: "referral",           // رابط الإحالة r=114725
-  referral_url: "referral_url",   // رابط المنتج الكامل
-  status: "status",               // الحالة
-  source: "source"                // المصدر
+  name: "customer_name",            // الاسم
+  phone: "phone",                   // الهاتف
+  wilaya: "wilaya",                 // الولاية
+  commune: "commune",               // البلدية
+  products: "items",                // المنتجات (نص مفصّل)
+  quantity: "quantity",             // الكمية
+  total_before: "total_before_commission", // المجموع قبل العمولة
+  commission: "commission",         // العمولة
+  total_after: "total_after_commission",   // المجموع بعد العمولة
+  referral: "referral",             // رابط الإحالة r=114725
+  status: "status",                 // الحالة
+  source: "source"                  // المصدر
 };
 
 // ملاحظة RLS: لكي تدخل الطلبات من الصفحة، جدول orders لازم يقبل إدخال من anon.

@@ -193,7 +193,6 @@
     var payload = {};
     payload[col('name', 'name')] = o.name;
     payload[col('phone', 'phone')] = o.phone;
-    payload[col('phone2', 'phone2')] = o.phone2 || '';
     payload[col('wilaya', 'wilaya')] = o.wilaya;
     payload[col('commune', 'commune')] = o.commune;
     payload[col('products', 'products')] = productsText;
@@ -202,7 +201,6 @@
     payload[col('commission', 'commission')] = commTotal;
     payload[col('total_after', 'total_after')] = afterTotal;
     payload[col('referral', 'referral')] = 'r=114725';
-    payload[col('referral_url', 'referral_url')] = o.url || '';
     payload[col('status', 'status')] = 'new';
     payload[col('source', 'source')] = 'landing';
     return payload;
