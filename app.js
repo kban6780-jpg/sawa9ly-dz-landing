@@ -221,7 +221,7 @@
         'Content-Type': 'application/json',
         'Accept-Profile': 'public',
         'Content-Profile': 'public',
-        'Prefer': 'return=representation'
+        'Prefer': 'return=minimal'
       },
       body: JSON.stringify(body),
       signal: ctrl ? ctrl.signal : undefined
