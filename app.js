@@ -161,9 +161,14 @@
       event.preventDefault();
       var card = link.closest('.card');
       var imgEl = card ? card.querySelector('img') : null;
+      var beforeNum = parsePrice(link.dataset.productPrice || '');
+      var finalNum = finalPriceNum(card, beforeNum);
       showProductOrder({
         name: link.dataset.productName || (card && card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : ''),
-        price: link.dataset.productPrice || '',
+        price: fmtNum(finalNum) + ' دج',
+        priceNum: finalNum,
+        beforeNum: beforeNum,
+        commission: commissionFor(card),
         url: link.href, // keeps ?r=114725 for tracking
         id: link.dataset.productId || '',
         img: imgEl ? imgEl.src : ''
@@ -189,12 +194,17 @@
         }
         return;
       }
+      var totalText = selectedProduct.cartMode
+        ? (selectedProduct.total || selectedProduct.price || '')
+        : fmtNum((selectedProduct.priceNum || 0) * (singleQty || 1)) + ' دج';
       var order = {
         product: selectedProduct.name,
-        price: selectedProduct.price,
+        price: selectedProduct.price, // after commission (customer total per piece)
+        price_before_commission: selectedProduct.beforeNum ? fmtNum(selectedProduct.beforeNum) + ' دج' : '',
+        commission: selectedProduct.commission || 0,
         qty: selectedProduct.cartMode ? 'cart' : String(singleQty || 1),
         items: selectedProduct.items || null,
-        total: selectedProduct.total || selectedProduct.price,
+        total: totalText,
         url: selectedProduct.url, // sawa9ly.app link with r=114725, tracking only
         name: name,
         phone: phone,
@@ -208,9 +218,12 @@
         existing.push(order);
         localStorage.setItem('sawa9ly_orders', JSON.stringify(existing));
       } catch (e) {}
+      var wasCartMode = !!selectedProduct.cartMode;
       orderForm.hidden = true;
       orderSuccess.hidden = false;
-      orderSummary.textContent = (selectedProduct.items ? ('طلب ' + selectedProduct.items.length + ' منتج — ' + (selectedProduct.total || '')) : (selectedProduct.name + ' × ' + (singleQty || 1))) + ' — ' + name + ' — ' + phone + ' — ' + wilaya + ' — ' + commune;
+      orderSummary.textContent = (selectedProduct.items ? ('طلب ' + selectedProduct.items.length + ' منتج — ' + (selectedProduct.total || totalText)) : (selectedProduct.name + ' × ' + (singleQty || 1))) + ' — ' + totalText + ' — ' + name + ' — ' + phone + ' — ' + wilaya + ' — ' + commune;
+      // After a successful cart order, empty the cart so it cannot be re-ordered by mistake.
+      if (wasCartMode) { clearCart(); }
     });
   }
 
@@ -275,9 +288,14 @@
     var store = btn.dataset.store || '';
     if (store === 'sawa9ly') {
       var imgEl = card.querySelector('img');
+      var dlBeforeNum = parsePrice(btn.dataset.productPrice || '');
+      var dlFinalNum = finalPriceNum(card, dlBeforeNum);
       showProductOrder({
         name: btn.dataset.productName || (card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : ''),
-        price: btn.dataset.productPrice || '',
+        price: fmtNum(dlFinalNum) + ' دج',
+        priceNum: dlFinalNum,
+        beforeNum: dlBeforeNum,
+        commission: commissionFor(card),
         url: btn.href,
         id: btn.dataset.productId || key,
         img: imgEl ? imgEl.src : ''
@@ -323,6 +341,19 @@
   function fmtNum(n) {
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
+  // Commission is part of the customer's total: light +500 / big +1000 DZD.
+  // Card carries data-size="light|big"; data-product-price is the BEFORE price.
+  function commissionFor(card) {
+    return (card && card.dataset && card.dataset.size === 'big') ? 1000 : 500;
+  }
+  function finalPriceNum(card, beforeNum) {
+    return (beforeNum || 0) + commissionFor(card);
+  }
+  function clearCart() {
+    cart = {};
+    saveCart();
+    renderCart();
+  }
   function saveCart() {
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
   }
@@ -344,9 +375,12 @@
     var h3 = card ? card.querySelector('h3') : null;
     var name = btn ? (btn.dataset.productName || (h3 ? h3.textContent.trim() : '')) : (h3 ? h3.textContent.trim() : '');
     var priceText = btn ? (btn.dataset.productPrice || '') : '';
+    var beforeNum = parsePrice(priceText);
+    var commission = commissionFor(card);
+    var finalNum = beforeNum + commission;
     var href = btn ? btn.href : '';
     var id = btn ? (btn.dataset.productId || href.replace(/\/$/, '').split('/').pop()) : '';
-    return { id: id, name: name, priceText: priceText, priceNum: parsePrice(priceText), url: href, img: img ? img.src : '', store: btn ? (btn.dataset.store || '') : '' };
+    return { id: id, name: name, priceText: fmtNum(finalNum) + ' دج', priceNum: finalNum, beforeNum: beforeNum, commission: commission, url: href, img: img ? img.src : '', store: btn ? (btn.dataset.store || '') : '' };
   }
   function renderCart() {
     updateCartBadge();
@@ -426,7 +460,7 @@
       if (!info.id) return;
       var q = parseInt(qtyEl.textContent, 10) || 1;
       if (cart[info.id]) { cart[info.id].qty = Math.min(10, cart[info.id].qty + q); }
-      else { cart[info.id] = { id: info.id, name: info.name, priceText: info.priceText, priceNum: info.priceNum, url: info.url, img: info.img, store: info.store, qty: q }; }
+      else { cart[info.id] = { id: info.id, name: info.name, priceText: info.priceText, priceNum: info.priceNum, beforeNum: info.beforeNum, commission: info.commission, url: info.url, img: info.img, store: info.store, qty: q }; }
       saveCart(); renderCart();
       addBtn.textContent = 'زدتو للسلة ✓';
       setTimeout(function () { addBtn.textContent = 'أضف للسلة'; }, 1800);
@@ -439,7 +473,7 @@
     singleQty = Math.max(1, Math.min(10, v));
     if (orderQtyVal) orderQtyVal.textContent = String(singleQty);
     if (selectedProduct && selectedProduct.priceNum) {
-      if (orderProductPrice) orderProductPrice.textContent = fmtNum(selectedProduct.priceNum * singleQty) + ' دج × ' + singleQty;
+      if (orderProductPrice) orderProductPrice.textContent = fmtNum(selectedProduct.priceNum) + ' دج × ' + singleQty + ' = ' + fmtNum(selectedProduct.priceNum * singleQty) + ' دج';
     }
   }
   if (orderQtyMinus) orderQtyMinus.addEventListener('click', function () { setSingleQty(singleQty - 1); });
@@ -492,7 +526,7 @@
       orderItemsList.innerHTML = '';
       entries.forEach(function (it) {
         var li = document.createElement('li');
-        li.textContent = it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج';
+        li.textContent = it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج (بعد العمولة +' + (it.commission || 500) + ')';
         orderItemsList.appendChild(li);
       });
       var totLi = document.createElement('li');
