@@ -40,224 +40,6 @@
     });
     if (closeBtn) closeBtn.addEventListener('click', function () { notice.hidden = true; });
   
-  /* ===== السلة: أضف للسلة + اختيار الكمية (1,2,3...) + طلب واحد بأكثر من منتج ===== */
-  var CART_KEY = 'sawa9ly_cart';
-  var cart = {};
-  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}'); } catch (e) { cart = {}; }
-  var cartFab = document.getElementById('cart-fab');
-  var cartCount = document.getElementById('cart-count');
-  var cartDrawer = document.getElementById('cart-drawer');
-  var cartItemsEl = document.getElementById('cart-items');
-  var cartTotalEl = document.getElementById('cart-total');
-  var cartClose = document.getElementById('cart-close');
-  var cartCheckoutBtn = document.getElementById('cart-checkout');
-  var cartClearBtn = document.getElementById('cart-clear');
-  var orderItemsList = document.getElementById('order-items-list');
-  var orderQtyVal = document.getElementById('order-qty-val');
-  var orderQtyMinus = document.getElementById('order-qty-minus');
-  var orderQtyPlus = document.getElementById('order-qty-plus');
-  var singleQty = 1;
-
-  function parsePrice(text) {
-    var m = String(text || '').replace(/[^\d]/g, '');
-    return m ? parseInt(m, 10) : 0;
-  }
-  function fmtNum(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  }
-  function saveCart() {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
-  }
-  function cartEntries() {
-    return Object.keys(cart).map(function (k) { return cart[k]; });
-  }
-  function cartTotalQty() {
-    return cartEntries().reduce(function (s, it) { return s + it.qty; }, 0);
-  }
-  function cartTotalPrice() {
-    return cartEntries().reduce(function (s, it) { return s + it.priceNum * it.qty; }, 0);
-  }
-  function updateCartBadge() {
-    if (cartCount) cartCount.textContent = String(cartTotalQty());
-  }
-  function productInfoFromCard(card) {
-    var btn = card ? card.querySelector('.order-btn') : null;
-    var img = card ? card.querySelector('img') : null;
-    var h3 = card ? card.querySelector('h3') : null;
-    var name = btn ? (btn.dataset.productName || (h3 ? h3.textContent.trim() : '')) : (h3 ? h3.textContent.trim() : '');
-    var priceText = btn ? (btn.dataset.productPrice || '') : '';
-    var href = btn ? btn.href : '';
-    var id = btn ? (btn.dataset.productId || href.replace(/\/$/, '').split('/').pop()) : '';
-    return { id: id, name: name, priceText: priceText, priceNum: parsePrice(priceText), url: href, img: img ? img.src : '', store: btn ? (btn.dataset.store || '') : '' };
-  }
-  function renderCart() {
-    updateCartBadge();
-    if (!cartItemsEl) return;
-    var entries = cartEntries();
-    if (!entries.length) {
-      cartItemsEl.innerHTML = '<p class="cart-empty">السلة فارغة — زيد منتوجات بالضغط على «أضف للسلة».</p>';
-    } else {
-      cartItemsEl.innerHTML = '';
-      entries.forEach(function (it) {
-        var row = document.createElement('div');
-        row.className = 'cart-item';
-        var img = document.createElement('img');
-        img.src = it.img || ''; img.alt = it.name || '';
-        var info = document.createElement('div');
-        info.className = 'cart-item-info';
-        var nm = document.createElement('strong');
-        nm.textContent = it.name;
-        var pr = document.createElement('span');
-        pr.textContent = fmtNum(it.priceNum * it.qty) + ' دج';
-        var qtyWrap = document.createElement('div');
-        qtyWrap.className = 'qty';
-        var minus = document.createElement('button');
-        minus.className = 'qty-btn'; minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'نقص');
-        var val = document.createElement('span');
-        val.className = 'qty-val'; val.textContent = String(it.qty);
-        var plus = document.createElement('button');
-        plus.className = 'qty-btn'; plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'زيد');
-        minus.addEventListener('click', function () { setCartQty(it.id, it.qty - 1); });
-        plus.addEventListener('click', function () { setCartQty(it.id, it.qty + 1); });
-        qtyWrap.appendChild(minus); qtyWrap.appendChild(val); qtyWrap.appendChild(plus);
-        var rm = document.createElement('button');
-        rm.className = 'cart-rm'; rm.type = 'button'; rm.textContent = 'نحّي'; rm.setAttribute('aria-label', 'نحّي المنتوج');
-        rm.addEventListener('click', function () { delete cart[it.id]; saveCart(); renderCart(); });
-        info.appendChild(nm); info.appendChild(pr); info.appendChild(qtyWrap);
-        row.appendChild(img); row.appendChild(info); row.appendChild(rm);
-        cartItemsEl.appendChild(row);
-      });
-    }
-    if (cartTotalEl) cartTotalEl.textContent = fmtNum(cartTotalPrice()) + ' دج';
-  }
-  function setCartQty(id, qty) {
-    if (!cart[id]) return;
-    if (qty <= 0) { delete cart[id]; } else { cart[id].qty = Math.min(10, qty); }
-    saveCart(); renderCart();
-  }
-  function showToast(msg) {
-    var t = document.createElement('div');
-    t.className = 'cart-toast'; t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2200);
-  }
-  function openCart() {
-    if (!cartDrawer) return;
-    renderCart();
-    cartDrawer.hidden = false;
-  }
-  function closeCart() {
-    if (!cartDrawer) return;
-    cartDrawer.hidden = true;
-  }
-
-  // Quantity selectors on each card + add-to-cart
-  document.querySelectorAll('.card').forEach(function (card) {
-    var qtyEl = card.querySelector('.qty-val');
-    var addBtn = card.querySelector('.add-cart-btn');
-    if (!qtyEl || !addBtn) return;
-    card.querySelectorAll('.qty-btn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var cur = parseInt(qtyEl.textContent, 10) || 1;
-        var next = cur + (parseInt(b.dataset.qty, 10) || 1);
-        qtyEl.textContent = String(Math.max(1, Math.min(10, next)));
-      });
-    });
-    addBtn.addEventListener('click', function () {
-      var info = productInfoFromCard(card);
-      if (!info.id) return;
-      var q = parseInt(qtyEl.textContent, 10) || 1;
-      if (cart[info.id]) { cart[info.id].qty = Math.min(10, cart[info.id].qty + q); }
-      else { cart[info.id] = { id: info.id, name: info.name, priceText: info.priceText, priceNum: info.priceNum, url: info.url, img: info.img, store: info.store, qty: q }; }
-      saveCart(); renderCart();
-      addBtn.textContent = 'زدتو للسلة ✓';
-      setTimeout(function () { addBtn.textContent = 'أضف للسلة'; }, 1800);
-      showToast('زدت "' + info.name + '" × ' + q + ' للسلة 🛒');
-    });
-  });
-
-  // Order-modal quantity for single product
-  function setSingleQty(v) {
-    singleQty = Math.max(1, Math.min(10, v));
-    if (orderQtyVal) orderQtyVal.textContent = String(singleQty);
-    if (selectedProduct && selectedProduct.priceNum) {
-      if (orderProductPrice) orderProductPrice.textContent = fmtNum(selectedProduct.priceNum * singleQty) + ' دج × ' + singleQty;
-    }
-  }
-  if (orderQtyMinus) orderQtyMinus.addEventListener('click', function () { setSingleQty(singleQty - 1); });
-  if (orderQtyPlus) orderQtyPlus.addEventListener('click', function () { setSingleQty(singleQty + 1); });
-
-  // Wrap showProductOrder to reset single qty and record priceNum
-  var _showProductOrder = showProductOrder;
-  showProductOrder = function (product) {
-    singleQty = 1;
-    if (orderQtyVal) orderQtyVal.textContent = '1';
-    if (orderItemsList) orderItemsList.hidden = true;
-    var p = product || {};
-    if (!p.priceNum) p.priceNum = parsePrice(p.price || '');
-    selectedProduct = p;
-    // delegate visual part of original (with priceNum kept)
-    if (!orderModal) return;
-    if (orderImg && selectedProduct.img) { orderImg.src = selectedProduct.img; orderImg.alt = selectedProduct.name || ''; }
-    if (orderProductTitle) orderProductTitle.textContent = selectedProduct.name || '';
-    if (orderProductPrice) orderProductPrice.textContent = selectedProduct.price || '';
-    orderSuccess.hidden = true;
-    orderForm.hidden = false;
-    orderForm.reset();
-    if (orderError) orderError.hidden = true;
-    orderModal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    if (orderName) setTimeout(function () { orderName.focus(); }, 50);
-  };
-
-  // Cart checkout: one order with all items
-  if (cartFab) cartFab.addEventListener('click', openCart);
-  if (cartClose) cartClose.addEventListener('click', closeCart);
-  if (cartDrawer) cartDrawer.addEventListener('click', function (e) { if (e.target === cartDrawer) closeCart(); });
-  if (cartClearBtn) cartClearBtn.addEventListener('click', function () { cart = {}; saveCart(); renderCart(); });
-  if (cartCheckoutBtn) cartCheckoutBtn.addEventListener('click', function () {
-    var entries = cartEntries();
-    if (!entries.length) { showToast('السلة فارغة — زيد منتوجات أولاً'); return; }
-    closeCart();
-    var total = cartTotalPrice();
-    var urls = entries.map(function (it) { return it.url; }).join(' | ');
-    showProductOrder({
-      name: 'طلب من ' + entries.length + ' منتج (مجموع ' + cartTotalQty() + ' قطعة)',
-      price: fmtNum(total) + ' دج',
-      url: urls,
-      id: 'cart',
-      img: entries[0].img,
-      priceNum: total
-    });
-    // items list in modal
-    if (orderItemsList) {
-      orderItemsList.innerHTML = '';
-      entries.forEach(function (it) {
-        var li = document.createElement('li');
-        li.textContent = it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج';
-        orderItemsList.appendChild(li);
-      });
-      var totLi = document.createElement('li');
-      totLi.className = 'order-items-total';
-      totLi.textContent = 'المجموع: ' + fmtNum(total) + ' دج';
-      orderItemsList.appendChild(totLi);
-      orderItemsList.hidden = false;
-    }
-    // hide single-product qty row in cart mode
-    if (orderQtyVal && orderQtyVal.parentElement) orderQtyVal.parentElement.style.display = 'none';
-    selectedProduct.items = entries.map(function (it) { return { product: it.name, qty: String(it.qty), price: it.priceText, url: it.url }; });
-    selectedProduct.total = fmtNum(total) + ' دج';
-    selectedProduct.cartMode = true;
-  });
-  // restore single qty row when opening normal order via buttons
-  document.querySelectorAll('.order-btn').forEach(function (link) {
-    link.addEventListener('click', function () {
-      if (orderQtyVal && orderQtyVal.parentElement) orderQtyVal.parentElement.style.display = '';
-      if (orderItemsList) orderItemsList.hidden = true;
-    });
-  });
-
-  renderCart();
 
 })();
 
@@ -504,4 +286,222 @@
   }
   window.addEventListener('hashchange', openDeepLink);
 
+  /* ===== السلة: أضف للسلة + اختيار الكمية (1,2,3...) + طلب واحد بأكثر من منتج ===== */
+  var CART_KEY = 'sawa9ly_cart';
+  var cart = {};
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}'); } catch (e) { cart = {}; }
+  var cartFab = document.getElementById('cart-fab');
+  var cartCount = document.getElementById('cart-count');
+  var cartDrawer = document.getElementById('cart-drawer');
+  var cartItemsEl = document.getElementById('cart-items');
+  var cartTotalEl = document.getElementById('cart-total');
+  var cartClose = document.getElementById('cart-close');
+  var cartCheckoutBtn = document.getElementById('cart-checkout');
+  var cartClearBtn = document.getElementById('cart-clear');
+  var orderItemsList = document.getElementById('order-items-list');
+  var orderQtyVal = document.getElementById('order-qty-val');
+  var orderQtyMinus = document.getElementById('order-qty-minus');
+  var orderQtyPlus = document.getElementById('order-qty-plus');
+  var singleQty = 1;
+
+  function parsePrice(text) {
+    var m = String(text || '').replace(/[^\d]/g, '');
+    return m ? parseInt(m, 10) : 0;
+  }
+  function fmtNum(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function cartEntries() {
+    return Object.keys(cart).map(function (k) { return cart[k]; });
+  }
+  function cartTotalQty() {
+    return cartEntries().reduce(function (s, it) { return s + it.qty; }, 0);
+  }
+  function cartTotalPrice() {
+    return cartEntries().reduce(function (s, it) { return s + it.priceNum * it.qty; }, 0);
+  }
+  function updateCartBadge() {
+    if (cartCount) cartCount.textContent = String(cartTotalQty());
+  }
+  function productInfoFromCard(card) {
+    var btn = card ? card.querySelector('.order-btn') : null;
+    var img = card ? card.querySelector('img') : null;
+    var h3 = card ? card.querySelector('h3') : null;
+    var name = btn ? (btn.dataset.productName || (h3 ? h3.textContent.trim() : '')) : (h3 ? h3.textContent.trim() : '');
+    var priceText = btn ? (btn.dataset.productPrice || '') : '';
+    var href = btn ? btn.href : '';
+    var id = btn ? (btn.dataset.productId || href.replace(/\/$/, '').split('/').pop()) : '';
+    return { id: id, name: name, priceText: priceText, priceNum: parsePrice(priceText), url: href, img: img ? img.src : '', store: btn ? (btn.dataset.store || '') : '' };
+  }
+  function renderCart() {
+    updateCartBadge();
+    if (!cartItemsEl) return;
+    var entries = cartEntries();
+    if (!entries.length) {
+      cartItemsEl.innerHTML = '<p class="cart-empty">السلة فارغة — زيد منتوجات بالضغط على «أضف للسلة».</p>';
+    } else {
+      cartItemsEl.innerHTML = '';
+      entries.forEach(function (it) {
+        var row = document.createElement('div');
+        row.className = 'cart-item';
+        var img = document.createElement('img');
+        img.src = it.img || ''; img.alt = it.name || '';
+        var info = document.createElement('div');
+        info.className = 'cart-item-info';
+        var nm = document.createElement('strong');
+        nm.textContent = it.name;
+        var pr = document.createElement('span');
+        pr.textContent = fmtNum(it.priceNum * it.qty) + ' دج';
+        var qtyWrap = document.createElement('div');
+        qtyWrap.className = 'qty';
+        var minus = document.createElement('button');
+        minus.className = 'qty-btn'; minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'نقص');
+        var val = document.createElement('span');
+        val.className = 'qty-val'; val.textContent = String(it.qty);
+        var plus = document.createElement('button');
+        plus.className = 'qty-btn'; plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'زيد');
+        minus.addEventListener('click', function () { setCartQty(it.id, it.qty - 1); });
+        plus.addEventListener('click', function () { setCartQty(it.id, it.qty + 1); });
+        qtyWrap.appendChild(minus); qtyWrap.appendChild(val); qtyWrap.appendChild(plus);
+        var rm = document.createElement('button');
+        rm.className = 'cart-rm'; rm.type = 'button'; rm.textContent = 'نحّي'; rm.setAttribute('aria-label', 'نحّي المنتوج');
+        rm.addEventListener('click', function () { delete cart[it.id]; saveCart(); renderCart(); });
+        info.appendChild(nm); info.appendChild(pr); info.appendChild(qtyWrap);
+        row.appendChild(img); row.appendChild(info); row.appendChild(rm);
+        cartItemsEl.appendChild(row);
+      });
+    }
+    if (cartTotalEl) cartTotalEl.textContent = fmtNum(cartTotalPrice()) + ' دج';
+  }
+  function setCartQty(id, qty) {
+    if (!cart[id]) return;
+    if (qty <= 0) { delete cart[id]; } else { cart[id].qty = Math.min(10, qty); }
+    saveCart(); renderCart();
+  }
+  function showToast(msg) {
+    var t = document.createElement('div');
+    t.className = 'cart-toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+  function openCart() {
+    if (!cartDrawer) return;
+    renderCart();
+    cartDrawer.hidden = false;
+  }
+  function closeCart() {
+    if (!cartDrawer) return;
+    cartDrawer.hidden = true;
+  }
+
+  // Quantity selectors on each card + add-to-cart
+  document.querySelectorAll('.card').forEach(function (card) {
+    var qtyEl = card.querySelector('.qty-val');
+    var addBtn = card.querySelector('.add-cart-btn');
+    if (!qtyEl || !addBtn) return;
+    card.querySelectorAll('.qty-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var cur = parseInt(qtyEl.textContent, 10) || 1;
+        var next = cur + (parseInt(b.dataset.qty, 10) || 1);
+        qtyEl.textContent = String(Math.max(1, Math.min(10, next)));
+      });
+    });
+    addBtn.addEventListener('click', function () {
+      var info = productInfoFromCard(card);
+      if (!info.id) return;
+      var q = parseInt(qtyEl.textContent, 10) || 1;
+      if (cart[info.id]) { cart[info.id].qty = Math.min(10, cart[info.id].qty + q); }
+      else { cart[info.id] = { id: info.id, name: info.name, priceText: info.priceText, priceNum: info.priceNum, url: info.url, img: info.img, store: info.store, qty: q }; }
+      saveCart(); renderCart();
+      addBtn.textContent = 'زدتو للسلة ✓';
+      setTimeout(function () { addBtn.textContent = 'أضف للسلة'; }, 1800);
+      showToast('زدت "' + info.name + '" × ' + q + ' للسلة 🛒');
+    });
+  });
+
+  // Order-modal quantity for single product
+  function setSingleQty(v) {
+    singleQty = Math.max(1, Math.min(10, v));
+    if (orderQtyVal) orderQtyVal.textContent = String(singleQty);
+    if (selectedProduct && selectedProduct.priceNum) {
+      if (orderProductPrice) orderProductPrice.textContent = fmtNum(selectedProduct.priceNum * singleQty) + ' دج × ' + singleQty;
+    }
+  }
+  if (orderQtyMinus) orderQtyMinus.addEventListener('click', function () { setSingleQty(singleQty - 1); });
+  if (orderQtyPlus) orderQtyPlus.addEventListener('click', function () { setSingleQty(singleQty + 1); });
+
+  // Wrap showProductOrder to reset single qty and record priceNum
+  var _showProductOrder = showProductOrder;
+  showProductOrder = function (product) {
+    singleQty = 1;
+    if (orderQtyVal) orderQtyVal.textContent = '1';
+    if (orderItemsList) orderItemsList.hidden = true;
+    var p = product || {};
+    if (!p.priceNum) p.priceNum = parsePrice(p.price || '');
+    selectedProduct = p;
+    // delegate visual part of original (with priceNum kept)
+    if (!orderModal) return;
+    if (orderImg && selectedProduct.img) { orderImg.src = selectedProduct.img; orderImg.alt = selectedProduct.name || ''; }
+    if (orderProductTitle) orderProductTitle.textContent = selectedProduct.name || '';
+    if (orderProductPrice) orderProductPrice.textContent = selectedProduct.price || '';
+    orderSuccess.hidden = true;
+    orderForm.hidden = false;
+    orderForm.reset();
+    if (orderError) orderError.hidden = true;
+    orderModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (orderName) setTimeout(function () { orderName.focus(); }, 50);
+  };
+
+  // Cart checkout: one order with all items
+  if (cartFab) cartFab.addEventListener('click', openCart);
+  if (cartClose) cartClose.addEventListener('click', closeCart);
+  if (cartDrawer) cartDrawer.addEventListener('click', function (e) { if (e.target === cartDrawer) closeCart(); });
+  if (cartClearBtn) cartClearBtn.addEventListener('click', function () { cart = {}; saveCart(); renderCart(); });
+  if (cartCheckoutBtn) cartCheckoutBtn.addEventListener('click', function () {
+    var entries = cartEntries();
+    if (!entries.length) { showToast('السلة فارغة — زيد منتوجات أولاً'); return; }
+    closeCart();
+    var total = cartTotalPrice();
+    var urls = entries.map(function (it) { return it.url; }).join(' | ');
+    showProductOrder({
+      name: 'طلب من ' + entries.length + ' منتج (مجموع ' + cartTotalQty() + ' قطعة)',
+      price: fmtNum(total) + ' دج',
+      url: urls,
+      id: 'cart',
+      img: entries[0].img,
+      priceNum: total
+    });
+    // items list in modal
+    if (orderItemsList) {
+      orderItemsList.innerHTML = '';
+      entries.forEach(function (it) {
+        var li = document.createElement('li');
+        li.textContent = it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج';
+        orderItemsList.appendChild(li);
+      });
+      var totLi = document.createElement('li');
+      totLi.className = 'order-items-total';
+      totLi.textContent = 'المجموع: ' + fmtNum(total) + ' دج';
+      orderItemsList.appendChild(totLi);
+      orderItemsList.hidden = false;
+    }
+    // hide single-product qty row in cart mode
+    if (orderQtyVal && orderQtyVal.parentElement) orderQtyVal.parentElement.style.display = 'none';
+    selectedProduct.items = entries.map(function (it) { return { product: it.name, qty: String(it.qty), price: it.priceText, url: it.url }; });
+    selectedProduct.total = fmtNum(total) + ' دج';
+    selectedProduct.cartMode = true;
+  });
+  // restore single qty row when opening normal order via buttons
+  document.querySelectorAll('.order-btn').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (orderQtyVal && orderQtyVal.parentElement) orderQtyVal.parentElement.style.display = '';
+      if (orderItemsList) orderItemsList.hidden = true;
+    });
+  });
+
+  renderCart();
 })();
