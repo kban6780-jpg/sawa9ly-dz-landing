@@ -228,3 +228,31 @@ body:has(.sticky-cta){padding-bottom:76px}
 .iab-close{margin-inline-start:auto;background:none;border:1px solid #e5d3a1;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#6b4d00;font-size:12px}
 
 .card.flash{outline:4px solid #f5b301;outline-offset:4px;border-radius:12px;}
+
+/* ===== السلة والكمية ===== */
+.cart-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.cart-row .add-cart-btn{flex:1 1 auto;padding:10px 12px;font-size:14px}
+.qty{display:inline-flex;align-items:center;gap:8px;background:#f3efe9;border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:900;cursor:pointer;line-height:1}
+.qty-val{min-width:22px;text-align:center;font-weight:900;font-size:16px}
+.cart-fab{position:fixed;bottom:12px;inset-inline-end:12px;z-index:65;background:var(--red);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cart-badge{background:#fff;color:var(--ink);border-radius:999px;padding:1px 8px;font-size:14px;margin-inline-start:4px}
+.cart-drawer{position:fixed;inset:0;z-index:100;background:rgba(28,25,23,.55);display:flex;align-items:flex-end;justify-content:center}
+.cart-drawer[hidden]{display:none}
+.cart-card{position:relative;background:var(--card);border-radius:20px 20px 0 0;border:1px solid var(--line);width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.cart-card h2{font-size:22px;font-weight:900}
+.cart-note{color:var(--muted);font-size:14px;margin-bottom:14px}
+.cart-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.cart-item img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.cart-item-info{flex:1;display:flex;flex-direction:column;gap:4px}
+.cart-item-info strong{font-size:14px;line-height:1.4}
+.cart-item-info span{color:var(--red);font-weight:900}
+.cart-rm{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:900;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.cart-empty{color:var(--muted);font-size:14px;text-align:center;padding:18px 0}
+.cart-toast{position:fixed;bottom:76px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.order-items-list{list-style:none;text-align:right;margin:10px 0;padding:10px 12px;background:#f7f3ec;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.order-items-list li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.order-items-list li:last-child{border-bottom:none}
+.order-items-total{font-weight:900;color:var(--red)}
+.qty-label{color:var(--muted);font-size:13px;margin-top:6px}
