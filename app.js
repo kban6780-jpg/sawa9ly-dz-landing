@@ -1,7 +1,8 @@
 // Filter product sections by category chips + live search by product name.
-// Order links (اطلب الآن): Sawa9ly shows product + order form in-page
-// (name/phone/optional phone2/wilaya/commune) then success; r=114725 kept
-// in the saved order record. La Casa opens the product page directly.
+// Order links (اطلب الآن): Karim's rule — Sawa9ly button behaves exactly
+// like La Casa: pressing it opens the in-page fill form directly (product
+// preselected, total after commission, name/phone/wilaya/commune), never
+// opens the Sawa9ly app (no intent, no delay). r=114725 kept in saved order.
 (function () {
 
   /* ===== Facebook / Instagram in-app browser helper =====
@@ -158,9 +159,18 @@
   }
 
   document.querySelectorAll('.order-btn').forEach(function (link) {
-    if ((link.dataset.store || '') !== 'sawa9ly') return; // La Casa: plain direct link
+    var store = link.dataset.store || '';
+    // Karim's rule: Sawa9ly button behaves like La Casa's fill form:
+    // it opens the in-page order form directly (product preselected, total
+    // after commission), never the Sawa9ly app. r=114725 stays in the saved
+    // order url for tracking. La Casa keeps its plain direct link: its own
+    // site already shows the same product + fill form.
+    if (store !== 'sawa9ly') return;
     link.addEventListener('click', function (event) {
+      // Prevent default navigation so the form opens instantly without
+      // asking the user to choose an external app first.
       event.preventDefault();
+      event.stopPropagation();
       var card = link.closest('.card');
       var imgEl = card ? card.querySelector('img') : null;
       var beforeNum = parsePrice(link.dataset.productPrice || '');
@@ -175,21 +185,10 @@
         id: link.dataset.productId || '',
         img: imgEl ? imgEl.src : ''
       };
-      // Try to open the Sawa9ly app directly with the product preselected
-      // (r=114725 kept). If the app is not installed / does not open, the
-      // in-page order form appears as fallback after a short wait.
-      var n = 0;
-      document.querySelectorAll('.order-btn').forEach(function (l) { if ((l.dataset.store || '') === 'sawa9ly') n++; });
-      var appOpened = false;
-      function onVis() { if (document.hidden) appOpened = true; }
-      document.addEventListener('visibilitychange', onVis);
-      try {
-        window.location.href = 'intent://sawa9ly.app/product/' + product.id + '?r=114725#Intent;scheme=https;package=dz.sawa9ly;end';
-      } catch (e) {}
-      setTimeout(function () {
-        document.removeEventListener('visibilitychange', onVis);
-        if (!appOpened && !document.hidden) { showProductOrder(product); }
-      }, 2500);
+      // Open the in-page order form immediately. No app intent, no delay:
+      // the form shows name, phone, optional phone2, wilaya, commune,
+      // the chosen product and the total after commission.
+      showProductOrder(product);
     });
   });
 
