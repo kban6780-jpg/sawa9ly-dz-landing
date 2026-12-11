@@ -18,7 +18,7 @@
     var openBtn = document.getElementById('iab-open-chrome');
     var copyBtn = document.getElementById('iab-copy');
     var closeBtn = document.getElementById('iab-close');
-    var PAGE = 'https://kban6780-jpg.github.io/sawa9ly-dz-landing/';
+    var PAGE = window.location.href.split('#')[0]; // keep ?order= deep link
     if (openBtn) openBtn.addEventListener('click', function () {
       var isAndroid = /android/i.test(navigator.userAgent || '');
       if (isAndroid) {
@@ -211,5 +211,74 @@
       if (event.key === 'Escape') hideOrderFallback();
     });
   }
+
+
+  /* ===== Deep-link auto-open (direct product links from Facebook posts) =====
+     Examples:
+       ?order=6734        -> opens Sawa9ly product 6734 + order form immediately
+       ?product=6734      -> same (alias)
+       #product-6734      -> same (alias, survives Facebook link preview)
+       ?order=panineuse   -> La Casa: scrolls to the card and highlights it
+     Goal: customer lands directly on the product with the order form ready,
+     fewest steps, no questions needed. */
+  function findCardById(id) {
+    var wanted = String(id || '').trim();
+    if (!wanted) return null;
+    var found = null;
+    document.querySelectorAll('.card').forEach(function (card) {
+      if (found) return;
+      var btn = card.querySelector('.order-btn');
+      var pid = btn ? (btn.dataset.productId || '') : '';
+      var store = btn ? (btn.dataset.store || '') : '';
+      if (pid && pid === wanted) found = card;
+      else if (store === 'lacasa') {
+        var slug = (card.dataset.name || '').replace(/\s+/g, '-').toLowerCase();
+        if (slug.indexOf(wanted.toLowerCase()) !== -1) found = card;
+      }
+    });
+    return found;
+  }
+
+  function openDeepLink() {
+    var params = new URLSearchParams(window.location.search);
+    var key = params.get('order') || params.get('product') || params.get('p') || '';
+    if (!key && window.location.hash) {
+      key = window.location.hash.replace(/^#/, '').replace(/^(product-|order-)/, '');
+    }
+    if (!key) return;
+    var card = findCardById(key);
+    if (!card) return;
+    // Make sure the card is visible (reset any chip/search filter)
+    if (searchInput) searchInput.value = '';
+    setFilter('all');
+    card.style.display = '';
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var btn = card.querySelector('.order-btn');
+    if (!btn) return;
+    var store = btn.dataset.store || '';
+    if (store === 'sawa9ly') {
+      var imgEl = card.querySelector('img');
+      showProductOrder({
+        name: btn.dataset.productName || (card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : ''),
+        price: btn.dataset.productPrice || '',
+        url: btn.href,
+        id: btn.dataset.productId || key,
+        img: imgEl ? imgEl.src : ''
+      });
+    } else {
+      // La Casa: highlight the card; its order form lives on casadalgerie.com
+      card.classList.add('flash');
+      setTimeout(function () { card.classList.remove('flash'); }, 4000);
+      btn.focus && btn.focus();
+    }
+  }
+
+  // Run on load and if hash changes (same-tab navigation, no reload needed)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(openDeepLink, 300); });
+  } else {
+    setTimeout(openDeepLink, 300);
+  }
+  window.addEventListener('hashchange', openDeepLink);
 
 })();

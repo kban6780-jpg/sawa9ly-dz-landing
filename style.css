@@ -226,3 +226,5 @@ body:has(.sticky-cta){padding-bottom:76px}
 .iab-notice[hidden]{display:none}
 .iab-actions{display:flex;gap:8px;align-items:center}
 .iab-close{margin-inline-start:auto;background:none;border:1px solid #e5d3a1;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#6b4d00;font-size:12px}
+
+.card.flash{outline:4px solid #f5b301;outline-offset:4px;border-radius:12px;}
