@@ -1,10 +1,10 @@
 // Filter product sections by category chips + live search by product name.
-// Order links (اطلب الآن): Sawa9ly button opens the Sawa9ly app directly
-// with the product preselected (r=114725). If the app is not installed,
-// the in-page fill form opens (name/phone/wilaya/commune, total after
-// commission) and the order is saved to Supabase public.orders.
-// v24: "اطلب الآن" opens the Sawa9ly app directly (product + r=114725),
-// in-page form + Supabase save as fallback when the app is absent.
+// Order links (اطلب الآن): Sawa9ly button opens the in-page order form
+// directly (Karim's rule, 11 Dec 2026: form only on this page, never the
+// Sawa9ly app — no deep link, no referral app behavior). The product stays
+// preselected (name/phone/wilaya/commune, total after commission) and the
+// order is saved to Supabase public.orders exactly as before.
+// v25: "اطلب الآن" opens the in-page form only (no app deep link).
 // v20: Supabase orders insert (public.orders) + WhatsApp fallback kept;
 // LTR numbers without spaces; single-line final price; no clipped cart;
 // no horizontal scroll; ?order= opens the form instantly.
@@ -271,15 +271,15 @@
   document.querySelectorAll('.order-btn').forEach(function (link) {
     var store = link.dataset.store || '';
     // Karim's rule (11 Dec 2026): the Sawa9ly "اطلب الآن" button opens the
-    // Sawa9ly app directly with the product preselected (r=114725 kept).
-    // If the app is NOT installed / does not open, the customer stays on
-    // this page and fills the in-page order form, and the order is saved
-    // to Supabase public.orders exactly as before (total after commission).
-    // The shown commission (+500 light / +1000 heavy) is unchanged.
+    // in-page order form directly (product preselected on this page only) —
+    // never the Sawa9ly app, no deep link, no referral app behavior.
+    // The order is saved to Supabase public.orders exactly as before
+    // (total after commission +500 light / +1000 heavy, unchanged).
     // La Casa keeps its plain direct link and is not intercepted here.
     if (store !== 'sawa9ly') return;
     link.addEventListener('click', function (event) {
-      // Prevent the plain https navigation so we can try the app first.
+      // Stay on this page: open the in-page order form with the product
+      // preselected. No navigation to sawa9ly.app or any app deep link.
       event.preventDefault();
       event.stopPropagation();
       var card = link.closest('.card');
@@ -292,33 +292,12 @@
         priceNum: finalNum,
         beforeNum: beforeNum,
         commission: commissionFor(card),
-        url: link.href, // keeps ?r=114725 for tracking
+        url: '', // no external product link: form lives on this page
         id: link.dataset.productId || '',
         img: imgEl ? imgEl.src : ''
       };
-      // No product id -> cannot deep-link the app: straight to the form.
-      if (!product.id) { showProductOrder(product); return; }
-      // 1) Try to open the Sawa9ly app directly with the product preselected.
-      var appOpened = false;
-      function onVis() { if (document.hidden) appOpened = true; }
-      document.addEventListener('visibilitychange', onVis);
-      try {
-        window.location.href = 'intent://sawa9ly.app/product/' + product.id + '?r=114725#Intent;scheme=https;package=dz.sawa9ly;end';
-      } catch (e) {}
-      // 2) Fallback: app not installed / did not take over -> the in-page
-      // order form (name, phone, wilaya, commune, product + total after
-      // commission) opens on this page; the order is saved to Supabase.
-      var fallbackTimer = setTimeout(function () {
-        document.removeEventListener('visibilitychange', onVis);
-        if (!appOpened && !document.hidden) { showProductOrder(product); }
-      }, 2500);
-      // Page hidden = the app took over: cancel the form fallback.
-      document.addEventListener('visibilitychange', function cancelFallback() {
-        if (document.hidden) {
-          clearTimeout(fallbackTimer);
-          document.removeEventListener('visibilitychange', cancelFallback);
-        }
-      });
+      // v25: straight to the in-page form with the product preselected.
+      showProductOrder(product);
     });
   });
 
