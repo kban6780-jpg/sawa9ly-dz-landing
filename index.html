@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
 <script type="application/ld+json">
 {
@@ -86,12 +86,13 @@
 
 <main class="container">
 
-  <!-- ======= Sawa9ly ======= -->
-  <section class="shop-section" data-section="sawa9ly">
-    <h2 class="section-title">🛒 منتجات Sawa9ly</h2>
-    <div class="grid">
+  <!-- ======= All products: one unified catalog ======= -->
+  <section class="shop-section" id="products" aria-labelledby="products-title">
+    <h2 id="products-title" class="section-title">منتجات مختارة</h2>
+    <div class="grid" id="product-grid">
 
-      <article class="card" data-name="طقم مصباحين rgb إضاءة">
+
+      <article data-store="sawa9ly" class="card" data-name="طقم مصباحين rgb إضاءة">
         <span class="discount">الأكثر مبيعًا</span>
         <img loading="lazy" src="photos/6734-lamps.jpg" alt="طقم مصباحين RGB">
         <div class="card-body">
@@ -103,8 +104,7 @@
           <a href="https://sawa9ly.app/product/6734?r=114725" data-store="sawa9ly" data-product-id="6734" data-product-name="طقم مصباحين RGB" data-product-price="900 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="فلاشر led strobe ضوء">
+<article data-store="sawa9ly" class="card" data-name="فلاشر led strobe ضوء">
         <span class="discount">سعر ممتاز</span>
         <img loading="lazy" src="photos/6731-strobe.jpg" alt="فلاشر LED Strobe">
         <div class="card-body">
@@ -116,8 +116,7 @@
           <a href="https://sawa9ly.app/product/6731?r=114725" data-store="sawa9ly" data-product-id="6731" data-product-name="فلاشر LED Strobe" data-product-price="1050 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="قناع yamaha">
+<article data-store="sawa9ly" class="card" data-name="قناع yamaha">
         <img loading="lazy" src="photos/6730-cagoule.jpg" alt="قناع Yamaha">
         <div class="card-body">
           <h3>قناع Yamaha</h3>
@@ -128,8 +127,7 @@
           <a href="https://sawa9ly.app/product/6730?r=114725" data-store="sawa9ly" data-product-id="6730" data-product-name="قناع Yamaha" data-product-price="1250 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="سلة تنظيم panier rangement">
+<article data-store="sawa9ly" class="card" data-name="سلة تنظيم panier rangement">
         <img loading="lazy" src="photos/5544-panier.jpg" alt="سلة تنظيم">
         <div class="card-body">
           <h3>سلة تنظيم — Panier rangement</h3>
@@ -140,8 +138,7 @@
           <a href="https://sawa9ly.app/product/5544?r=114725" data-store="sawa9ly" data-product-id="5544" data-product-name="سلة تنظيم — Panier rangement" data-product-price="1500 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="مصباح يدوي قوي">
+<article data-store="sawa9ly" class="card" data-name="مصباح يدوي قوي">
         <img loading="lazy" src="photos/6735-torche.jpg" alt="مصباح يدوي قوي">
         <div class="card-body">
           <h3>مصباح يدوي قوي</h3>
@@ -153,15 +150,8 @@
         </div>
       </article>
 
-    </div>
-  </section>
 
-  <!-- ======= La Casa d'Algérie ======= -->
-  <section class="shop-section" data-section="lacasa">
-    <h2 class="section-title">🍳 منتجات La Casa d'Algérie</h2>
-    <div class="grid">
-
-      <article class="card" data-name="mini hachoir silvercrest mc4425 هاشوار">
+      <article data-store="lacasa" class="card" data-name="mini hachoir silvercrest mc4425 هاشوار">
         <span class="discount discount-sale">−28% · غدي عند الاستلام</span>
         <img loading="lazy" src="photos/mini-hachoir-mc4425.jpg" alt="Mini Hachoir SilverCrest MC4425">
         <div class="card-body">
@@ -174,8 +164,7 @@
           <a href="https://casadalgerie.com/produit/mini-hachoir-electrique-04-lames-300w-silvercrest-mc4425/" data-store="lacasa" data-product-name="Mini Hachoir SilverCrest MC4425" data-product-price="4 990 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="hachoir en verre romann promax هاشوار زجاجي">
+<article data-store="lacasa" class="card" data-name="hachoir en verre romann promax هاشوار زجاجي">
         <img loading="lazy" src="photos/hachoir-romann.png" alt="Hachoir en verre Romann PROMAX">
         <div class="card-body">
           <h3>Hachoir en Verre 600W — Romann PROMAX</h3>
@@ -186,8 +175,7 @@
           <a href="https://casadalgerie.com/produit/hachoir-en-verre-600w-avec-3-bol-2l-0-7l-0-3l-avec-04-lames-romann-promax/" data-store="lacasa" data-product-name="Hachoir en Verre 600W — Romann PROMAX" data-product-price="6 900 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="hachoir silvercrest mc376 هاشوار">
+<article data-store="lacasa" class="card" data-name="hachoir silvercrest mc376 هاشوار">
         <span class="discount discount-sale">−31% · ضمان سنتين</span>
         <img loading="lazy" src="photos/hachoir-silvercrest-mc376.jpg" alt="Hachoir SilverCrest MC376-CB">
         <div class="card-body">
@@ -200,8 +188,7 @@
           <a href="https://casadalgerie.com/produit/hachoir-multifonctionnel-350w-silver-crest-mc376-cb/" data-store="lacasa" data-product-name="Hachoir SilverCrest MC376-CB" data-product-price="8 900 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
-      <article class="card" data-name="panineuse multi grill sonashi بانينيوز">
+<article data-store="lacasa" class="card" data-name="panineuse multi grill sonashi بانينيوز">
         <span class="discount discount-sale">−23% · ضمان سنتين</span>
         <img loading="lazy" src="photos/panineuse-sonashi.png" alt="Panineuse Multi Grill 7en1 Sonashi">
         <div class="card-body">
@@ -214,7 +201,6 @@
           <a href="https://casadalgerie.com/produit/panineuse-multi-grill-7en1-760w-sonashi-ssm-862/" data-store="lacasa" data-product-name="Panineuse Multi Grill 7en1 — Sonashi SSM-862" data-product-price="9 900 دج" class="btn btn-primary block order-btn" target="_blank" rel="noopener">اطلب الآن</a>
         </div>
       </article>
-
     </div>
   </section>
 
@@ -347,6 +333,6 @@
   </div>
 </section>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // product/store page with no intermediate page.
 (function () {
   var chips = document.querySelectorAll('.chip');
-  var sections = document.querySelectorAll('[data-section]');
+  var sections = document.querySelectorAll('.shop-section');
   var cards = document.querySelectorAll('.card');
   var searchInput = document.getElementById('search');
   var emptyState = document.getElementById('empty-state');
@@ -18,13 +18,12 @@
     var visibleCount = 0;
 
     sections.forEach(function (section) {
-      section.style.display =
-        currentFilter === 'all' || section.dataset.section === currentFilter ? '' : 'none';
+      section.style.display = '';
     });
 
     cards.forEach(function (card) {
-      var section = card.closest('[data-section]');
-      var inSection = currentFilter === 'all' || (section && section.dataset.section === currentFilter);
+      var section = card.closest('.shop-section');
+      var inSection = currentFilter === 'all' || (card.dataset.store === currentFilter || (card.querySelector('[data-store]') && card.querySelector('[data-store]').dataset.store === currentFilter));
       var name = normalize(card.dataset.name) + ' ' + normalize(card.querySelector('h3') ? card.querySelector('h3').textContent : '');
       var matchesQuery = !query || name.indexOf(query) !== -1;
       var show = inSection && matchesQuery;
