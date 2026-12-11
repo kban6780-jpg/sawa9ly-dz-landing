@@ -196,3 +196,21 @@ body:has(.sticky-cta){padding-bottom:76px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+/* ===== Fallback order form ===== */
+.order-modal{position:fixed;inset:0;z-index:100;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.order-modal[hidden]{display:none}
+.order-card{position:relative;background:var(--card);border-radius:20px;border:1px solid var(--line);max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.order-card h2{font-size:22px;font-weight:900;margin-bottom:6px}
+.order-note{color:var(--muted);font-size:14px;margin-bottom:16px}
+.order-close{position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+#order-form label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px;margin-bottom:12px}
+#order-form input,#order-form select{font-family:inherit;font-size:15px;font-weight:500;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+.order-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.order-actions .btn{flex:1 1 160px}
+.order-error{color:var(--red-dark);background:#fdecec;border:1px solid #f3c2c6;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.order-success{text-align:center;padding:10px 0}
+.success-icon{font-size:42px;margin-bottom:8px}
+.order-success h3{font-size:20px;font-weight:900;margin-bottom:8px}
+.order-success p{color:var(--muted);font-size:14px;margin-bottom:10px}
+#order-summary{background:#f7f3ec;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
