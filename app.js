@@ -219,6 +219,8 @@
         'apikey': c.key,
         'Authorization': 'Bearer ' + c.key,
         'Content-Type': 'application/json',
+        'Accept-Profile': 'public',
+        'Content-Profile': 'public',
         'Prefer': 'return=representation'
       },
       body: JSON.stringify(body),
