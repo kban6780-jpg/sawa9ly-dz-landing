@@ -256,3 +256,8 @@ body:has(.sticky-cta){padding-bottom:76px}
 .order-items-list li:last-child{border-bottom:none}
 .order-items-total{font-weight:900;color:var(--red)}
 .qty-label{color:var(--muted);font-size:13px;margin-top:6px}
+
+/* ===== قبل/بعد العمولة ===== */
+.commission-row{display:flex;gap:10px;flex-wrap:wrap;background:#fffbe6;border:1px solid #f0d48a;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:13px;color:#6b4d00}
+.commission-row span{flex:1 1 100px}
+.commission-row strong{color:#3a3000}
