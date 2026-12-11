@@ -3,6 +3,44 @@
 // (name/phone/optional phone2/wilaya/commune) then success; r=114725 kept
 // in the saved order record. La Casa opens the product page directly.
 (function () {
+
+  /* ===== Facebook / Instagram in-app browser helper =====
+     FB IAB blocks target=_blank (about:blank + "open external app" dialog).
+     All order links are now same-tab; this banner just helps open in Chrome if needed. */
+  (function iabHelper() {
+    var ua = (navigator.userAgent || '').toLowerCase();
+    var isFB = ua.indexOf('fban/') !== -1 || ua.indexOf('fbav/') !== -1 || ua.indexOf('fb_iab') !== -1;
+    var isIG = ua.indexOf('instagram') !== -1;
+    if (!isFB && !isIG) return;
+    var notice = document.getElementById('iab-notice');
+    if (!notice) return;
+    notice.hidden = false;
+    var openBtn = document.getElementById('iab-open-chrome');
+    var copyBtn = document.getElementById('iab-copy');
+    var closeBtn = document.getElementById('iab-close');
+    var PAGE = 'https://kban6780-jpg.github.io/sawa9ly-dz-landing/';
+    if (openBtn) openBtn.addEventListener('click', function () {
+      var isAndroid = /android/i.test(navigator.userAgent || '');
+      if (isAndroid) {
+        window.location.href = 'intent://kban6780-jpg.github.io/sawa9ly-dz-landing/#Intent;scheme=https;package=com.android.chrome;end';
+      } else {
+        window.open(PAGE, '_blank', 'noopener');
+      }
+    });
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      function done() { copyBtn.textContent = 'تم النسخ ✓'; setTimeout(function () { copyBtn.textContent = 'نسخ الرابط'; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PAGE).then(done).catch(function () { copyBtn.textContent = PAGE; });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = PAGE; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { copyBtn.textContent = PAGE; }
+        document.body.removeChild(ta);
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener('click', function () { notice.hidden = true; });
+  })();
+
   var chips = document.querySelectorAll('.chip');
   var sections = document.querySelectorAll('.shop-section');
   var cards = document.querySelectorAll('.card');
