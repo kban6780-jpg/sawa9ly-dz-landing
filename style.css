@@ -214,3 +214,9 @@ body:has(.sticky-cta){padding-bottom:76px}
 .order-success h3{font-size:20px;font-weight:900;margin-bottom:8px}
 .order-success p{color:var(--muted);font-size:14px;margin-bottom:10px}
 #order-summary{background:#f7f3ec;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
+
+/* ===== In-page product order view ===== */
+.order-product-view{text-align:center;margin-bottom:12px}
+.order-img{width:100%;max-width:320px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#f3efe9}
+.order-product-title{font-size:19px;font-weight:900;margin-top:10px}
+.order-product-price{font-size:20px;font-weight:900;color:var(--red)}
