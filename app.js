@@ -245,7 +245,7 @@
       if (selectedProduct.items) {
         waLines.push('المنتجات:');
         selectedProduct.items.forEach(function (it) {
-          waLines.push('- ' + it.name + ' × ' + it.qty + ' = ' + fmtNum(it.priceNum * it.qty) + ' دج (قبل العمولة ' + fmtNum(it.beforeNum || it.priceNum) + ' + عمولة ' + (it.commission || 500) + ')');
+          waLines.push('- ' + (it.name || it.product) + ' × ' + it.qty + ' = ' + fmtNum((it.priceNum || 0) * (it.qty || 0)) + ' دج (قبل العمولة ' + fmtNum(it.beforeNum || 0) + ' + عمولة ' + (it.commission || 500) + ')');
         });
       } else {
         waLines.push('المنتج: ' + selectedProduct.name + ' × ' + (singleQty || 1) + ' = ' + totalText + ' (قبل العمولة ' + fmtNum(selectedProduct.beforeNum || 0) + ' + عمولة ' + (selectedProduct.commission || 500) + ')');
@@ -584,7 +584,7 @@
     }
     // hide single-product qty row in cart mode
     if (orderQtyVal && orderQtyVal.parentElement) orderQtyVal.parentElement.style.display = 'none';
-    selectedProduct.items = entries.map(function (it) { return { product: it.name, qty: String(it.qty), price: it.priceText, url: it.url }; });
+    selectedProduct.items = entries.map(function (it) { return { name: it.name, product: it.name, qty: it.qty, priceNum: it.priceNum, beforeNum: it.beforeNum, commission: it.commission, price: it.priceText, url: it.url }; });
     selectedProduct.total = fmtNum(total) + ' دج';
     selectedProduct.cartMode = true;
   });
