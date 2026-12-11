@@ -9,7 +9,7 @@
 //    (Supabase → Table Editor → orders) — عدّل اليمين فقط
 // ============================================================
 window.SUPABASE_URL = "https://etyuodugjlojppetdvcs.supabase.co";
-window.SUPABASE_ANON_KEY = ""; // <<<< Karim: الصق هنا anon public key من اللوحة
+window.SUPABASE_ANON_KEY = ""; //https://etyuodugjlojppetdvcs.supabase.co/rest/v1/
 window.SUPABASE_TABLE = "orders";
 
 // أسماء الأعمدة في جدولك (14 خانة) — القيم اليمين داخل "" هي أسماء الأعمدة الحقيقية
