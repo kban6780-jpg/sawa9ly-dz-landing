@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
 <script type="application/ld+json">
 {
@@ -218,7 +218,7 @@
       <li>
         <span class="step-num" aria-hidden="true">2</span>
         <strong>اضغط «اطلب الآن»</strong>
-        <span>الزر يفتح المنتج مباشرة في متجر Sawa9ly أو متجر La Casa d'Algérie — بلا صفحة وسيطة.</span>
+        <span>منتجات Sawa9ly تفتح تطبيق Sawa9ly بالمنتج مختارًا — وإن لم يفتح التطبيق يظهر نموذج طلب بسيط. منتجات La Casa تفتح صفحة المنتج مباشرة.</span>
       </li>
       <li>
         <span class="step-num" aria-hidden="true">3</span>
@@ -233,7 +233,7 @@
     <h2 id="faq-title" class="section-title">أسئلة شائعة</h2>
     <details>
       <summary>كيف أطلب منتجًا؟</summary>
-      <p>اختر المنتج واضغط «اطلب الآن» — يفتح رابط المنتج مباشرة في متجره (Sawa9ly أو La Casa d'Algérie) حيث تُكمل طلبك هناك.</p>
+      <p>اختر المنتج واضغط «اطلب الآن» — منتجات Sawa9ly تفتح التطبيق بالمنتج مختارًا (وإن لم يفتح يظهر نموذج طلب)، ومنتجات La Casa تفتح صفحة المنتج مباشرة حيث تُكمل طلبك.</p>
     </details>
     <details>
       <summary>هل الدفع عند الاستلام؟</summary>
@@ -270,7 +270,7 @@
   <div class="container">
     <p><strong>Sawa9ly DZ</strong> — منتجات مختارة بعناية في الجزائر.</p>
     <p>الأسعار بالدينار الجزائري. التوصيل حسب الولاية.</p>
-    <p>روابط «اطلب الآن» تفتح المنتج مباشرة في متجره — دون صفحة وسيطة.</p>
+    <p>أزرار «اطلب الآن»: Sawa9ly تفتح التطبيق بالمنتج (مع نموذج طلب احتياطي)، وLa Casa تفتح صفحة المنتج مباشرة.</p>
     <p><a href="https://www.facebook.com/profile.php?id=61597196980915" target="_blank" rel="noopener">تابعنا على فيسبوك</a></p>
   </div>
 </footer>
@@ -282,6 +282,57 @@
 </div>
 
 
-<script src="app.js?v=5"></script>
+<section id="order-fallback" class="order-modal" hidden aria-labelledby="order-title">
+  <div class="order-card" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <button id="order-close" class="order-close" type="button" aria-label="إغلاق نموذج الطلب">✕</button>
+    <h2 id="order-title">أكمل طلبك</h2>
+    <p class="order-note">إذا ما فتح التطبيق، عمّر المعلومات التالية وسنأكد طلبك.</p>
+    <form id="order-form" novalidate>
+      <label>
+        المنتج
+        <select id="order-product" required>
+          <option value="طقم مصباحين RGB" data-store="sawa9ly" data-url="https://sawa9ly.app/product/6734?r=114725">طقم مصباحين RGB — 900 دج</option>
+          <option value="فلاشر LED Strobe" data-store="sawa9ly" data-url="https://sawa9ly.app/product/6731?r=114725">فلاشر LED Strobe — 1050 دج</option>
+          <option value="قناع Yamaha" data-store="sawa9ly" data-url="https://sawa9ly.app/product/6730?r=114725">قناع Yamaha — 1250 دج</option>
+          <option value="سلة تنظيم — Panier rangement" data-store="sawa9ly" data-url="https://sawa9ly.app/product/5544?r=114725">سلة تنظيم — Panier rangement — 1500 دج</option>
+          <option value="مصباح يدوي قوي" data-store="sawa9ly" data-url="https://sawa9ly.app/product/6735?r=114725">مصباح يدوي قوي — 1900 دج</option>
+          <option value="Mini Hachoir SilverCrest MC4425" data-store="lacasa" data-url="https://casadalgerie.com/produit/mini-hachoir-electrique-04-lames-300w-silvercrest-mc4425/">Mini Hachoir SilverCrest MC4425 — 4 990 دج</option>
+          <option value="Hachoir en Verre 600W — Romann PROMAX" data-store="lacasa" data-url="https://casadalgerie.com/produit/hachoir-en-verre-600w-avec-3-bol-2l-0-7l-0-3l-avec-04-lames-romann-promax/">Hachoir en Verre 600W — Romann PROMAX — 6 900 دج</option>
+          <option value="Hachoir SilverCrest MC376-CB" data-store="lacasa" data-url="https://casadalgerie.com/produit/hachoir-multifonctionnel-350w-silver-crest-mc376-cb/">Hachoir SilverCrest MC376-CB — 8 900 دج</option>
+          <option value="Panineuse Multi Grill 7en1 — Sonashi SSM-862" data-store="lacasa" data-url="https://casadalgerie.com/produit/panineuse-multi-grill-7en1-760w-sonashi-ssm-862/">Panineuse Multi Grill 7en1 — Sonashi SSM-862 — 9 900 دج</option>
+        </select>
+      </label>
+      <label>
+        الاسم الكامل
+        <input id="order-name" type="text" autocomplete="name" required minlength="2" placeholder="مثال: محمد بن علي">
+      </label>
+      <label>
+        رقم الهاتف
+        <input id="order-phone" type="tel" autocomplete="tel" required inputmode="tel" placeholder="05 / 06 / 07 …" dir="ltr">
+      </label>
+      <label>
+        الولاية
+        <select id="order-wilaya" required>
+          <option value="">اختر الولاية…</option>
+          <option>01 — أدرار</option><option>02 — الشلف</option><option>03 — الأغواط</option><option>04 — أم البواقي</option><option>05 — باتنة</option><option>06 — بجاية</option><option>07 — بسكرة</option><option>08 — بشار</option><option>09 — البليدة</option><option>10 — البويرة</option><option>11 — تمنراست</option><option>12 — تبسة</option><option>13 — تلمسان</option><option>14 — تيارت</option><option>15 — تيزي وزو</option><option>16 — الجزائر</option><option>17 — الجلفة</option><option>18 — جيجل</option><option>19 — سطيف</option><option>20 — سعيدة</option><option>21 — سكيكدة</option><option>22 — سيدي بلعباس</option><option>23 — عنابة</option><option>24 — قالمة</option><option>25 — قسنطينة</option><option>26 — المدية</option><option>27 — مستغانم</option><option>28 — المسيلة</option><option>29 — معسكر</option><option>30 — ورقلة</option><option>31 — وهران</option><option>32 — البيض</option><option>33 — إليزي</option><option>34 — برج بوعريريج</option><option>35 — بومرداس</option><option>36 — الطارف</option><option>37 — تندوف</option><option>38 — تيسمسيلت</option><option>39 — الوادي</option><option>40 — خنشلة</option><option>41 — سوق أهراس</option><option>42 — تيبازة</option><option>43 — ميلة</option><option>44 — عين الدفلى</option><option>45 — النعامة</option><option>46 — عين تموشنت</option><option>47 — غرداية</option><option>48 — غليزان</option><option>49 — تيميمون</option><option>50 — برج باجي مختار</option><option>51 — أولاد جلال</option><option>52 — بني عباس</option><option>53 — عين صالح</option><option>54 — عين قزام</option><option>55 — تقرت</option><option>56 — جانت</option><option>57 — المغير</option><option>58 — المنيعة</option>
+        </select>
+      </label>
+      <div class="order-actions">
+        <button class="btn btn-primary" type="submit">تأكيد الطلب</button>
+        <button id="order-cancel" class="btn btn-ghost" type="button">فتح المنتج في المتصفح</button>
+      </div>
+      <p id="order-error" class="order-error" role="alert" hidden></p>
+    </form>
+    <div id="order-success" class="order-success" hidden>
+      <div class="success-icon" aria-hidden="true">✅</div>
+      <h3>تم استلام طلبك</h3>
+      <p id="order-summary"></p>
+      <p>سنتصل بك قريبًا للتأكيد. شكرًا لثقتك في Sawa9ly DZ.</p>
+      <button id="order-done" class="btn btn-primary block" type="button">رجوع للمنتجات</button>
+    </div>
+  </div>
+</section>
+
+<script src="app.js?v=6"></script>
 </body>
 </html>
