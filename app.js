@@ -57,14 +57,26 @@
   function applyFilter() {
     var query = normalize(searchInput ? searchInput.value : '');
     var visibleCount = 0;
+    var catVisible = {};
     sections.forEach(function (section) { section.style.display = ''; });
     cards.forEach(function (card) {
-      var inSection = currentFilter === 'all' || card.dataset.store === currentFilter;
+      var inSection;
+      if (currentFilter === 'all') inSection = true;
+      else if (currentFilter.indexOf('cat:') === 0) inSection = card.dataset.cat === currentFilter.slice(4);
+      else inSection = card.dataset.store === currentFilter;
       var name = normalize(card.dataset.name) + ' ' + normalize(card.querySelector('h3') ? card.querySelector('h3').textContent : '');
       var matchesQuery = !query || name.indexOf(query) !== -1;
       var show = inSection && matchesQuery;
       card.style.display = show ? '' : 'none';
-      if (show) visibleCount++;
+      if (show) {
+        visibleCount++;
+        var c = card.dataset.cat || '';
+        catVisible[c] = (catVisible[c] || 0) + 1;
+      }
+    });
+    // hide category headings with no visible cards (empty sections when filtering/searching)
+    document.querySelectorAll('.cat-heading').forEach(function (h) {
+      h.style.display = (catVisible[h.dataset.cat] || 0) > 0 ? '' : 'none';
     });
     if (emptyState) emptyState.hidden = visibleCount !== 0;
   }
