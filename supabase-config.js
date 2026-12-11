@@ -1,4 +1,4 @@
-sb_publishable_ncZgM8Hll3fv2r2ebOiPPg_yCXFfJ3y// ============================================================
+// ============================================================
 // Sawa9ly DZ — Supabase config (توصيل الطلبات بالجدول)
 // ============================================================
 // 1) افتح لوحة Supabase → Project Settings → API
@@ -9,7 +9,7 @@ sb_publishable_ncZgM8Hll3fv2r2ebOiPPg_yCXFfJ3y// ===============================
 //    (Supabase → Table Editor → orders) — عدّل اليمين فقط
 // ============================================================
 window.SUPABASE_URL = "https://etyuodugjlojppetdvcs.supabase.co";
-window.SUPABASE_ANON_KEY = ""; // <<<< Karim: الصق هنا anon public key من اللوحة
+window.SUPABASE_ANON_KEY = "sb_publishable_ncZgM8Hll3fv2r2ebOiPPg_yCXFfJ3y"; // <<<< Karim: الصق هنا anon public key من اللوحة
 window.SUPABASE_TABLE = "orders";
 
 // أسماء الأعمدة في جدولك (14 خانة) — القيم اليمين داخل "" هي أسماء الأعمدة الحقيقية
