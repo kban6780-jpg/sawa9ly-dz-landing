@@ -101,6 +101,17 @@
     chip.addEventListener('click', function () { setFilter(chip.dataset.filter); });
   });
 
+  // Dedicated landing views on the SAME template (Yasmin msg, 12 Dec 2026):
+  // ?store=sawa9ly -> only Sawa9ly products, ?store=lacasa -> only La Casa.
+  // The merged root page (no param) stays the default with all products.
+  // ?order= deep links still win later in openDeepLink() (it resets to all).
+  (function applyStoreParam() {
+    try {
+      var st = (new URLSearchParams(window.location.search).get('store') || '').toLowerCase();
+      if (st === 'sawa9ly' || st === 'lacasa') setFilter(st);
+    } catch (e) {}
+  })();
+
   if (searchInput) {
     searchInput.addEventListener('input', applyFilter);
     searchInput.addEventListener('keydown', function (e) {
