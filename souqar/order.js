@@ -20,7 +20,7 @@
   var product = {
     name: ds.productName || '', id: ds.productId || '',
     beforeNum: parseInt(ds.before || '0', 10) || 0,
-    commission: parseInt(ds.commission || '500', 10) || 500,
+    commission: parseInt(ds.commission || '0', 10) || 0,
     priceNum: parseInt(ds.final || '0', 10) || 0,
     url: ds.url || ''
   };
@@ -92,7 +92,7 @@
     payload[col('products', 'products')] = String(o.product || '') + ' x' + q1;
     payload[col('quantity', 'quantity')] = q1;
     payload[col('total_before', 'total_before')] = Number(o.beforeNum || 0) * q1;
-    payload[col('commission', 'commission')] = Number(o.commission || 500) * q1;
+    payload[col('commission', 'commission')] = Number(o.commission || 0) * q1;
     payload[col('total_after', 'total_after')] = Number(o.priceNum || 0) * q1;
     payload[col('referral', 'referral')] = 'souqar';
     payload[col('status', 'status')] = 'new';
@@ -163,8 +163,8 @@
       'الهاتف: ' + phone,
       'الولاية: ' + wilaya,
       'البلدية: ' + commune,
-      'المنتج: ' + product.name + ' × ' + singleQty + ' = ' + totalText + ' (قبل العمولة ' + fmtNum(product.beforeNum) + ' + عمولة ' + product.commission + ')',
-      'المجموع (بعد العمولة): ' + totalText
+      'المنتج: ' + product.name + ' × ' + singleQty + ' = ' + totalText,
+      'المجموع: ' + totalText
     ];
     var waUrl = waOrderUrl(waLines);
     order.wa_url = waUrl;

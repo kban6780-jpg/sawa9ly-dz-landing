@@ -20,9 +20,9 @@ window.SUPABASE_COLUMNS = {
   commune: "commune",               // البلدية
   products: "items",                // المنتجات (نص مفصّل)
   quantity: "quantity",             // الكمية
-  total_before: "total_before_commission", // المجموع قبل العمولة
-  commission: "commission",         // العمولة
-  total_after: "total_after_commission",   // المجموع بعد العمولة
+  total_before: "total_before_commission",
+  commission: "commission",
+  total_after: "total_after_commission",  
   referral: "referral",             // رابط الإحالة r=114725
   status: "status",                 // الحالة
   source: "source"                  // المصدر
