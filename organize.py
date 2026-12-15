@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Organize landing page: category sections + per-product light/big commission.
+"""Organize landing page: category sections + final price only.
 
-- light product  -> commission +500 DZD
-- big product    -> commission +1000 DZD
+Karim 2026-12-15: customer pages show the final price only — no
+commission text (no «قبل/بعد العمولة», no «شامل العمولة»). The internal
+markup amount still applies when converting a legacy row:
+- light product  -> final = base +500 DZD
+- big product    -> final = base +1000 DZD
+Rows already in final-price-only form are left at the same price, so
+rerunning this script never changes prices.
 - adds data-cat / data-size on each card
 - inserts full-width category headings inside the grid
 - hides headings in JS when filter/search leaves a category empty
@@ -73,10 +78,17 @@ with open(PATH, 'r', encoding='utf-8') as fh:
     html = fh.read()
 
 card_re = re.compile(
-    r'<article data-store="(sawa9ly|lacasa)" class="card" data-name="([^"]*)">')
-commission_re = re.compile(
+    r'<article data-store="(sawa9ly|lacasa)" class="card" data-name="([^"]*)"'
+    r'(?: data-cat="[^"]*" data-size="(?:light|big)")?>')
+# Drop headings from a previous run so rerunning does not duplicate them.
+html = re.sub(r'[ \t]*<h3 class="cat-heading" data-cat="[^"]*">[^<]*</h3>\n', '', html)
+# Legacy row (base + markup shown to the customer) OR the current
+# final-price-only row this script emits. Group 1 = legacy base price,
+# group 2 = already-final price (kept unchanged on rerun).
+price_re = re.compile(
     r'<div class="commission-row"><span>قبل العمولة: <strong>([0-9 ]+) دج</strong></span>'
-    r'<span>بعد العمولة \(\+500\): <strong>[0-9 ]+ دج</strong></span></div>')
+    r'<span>بعد العمولة \(\+[0-9]+\): <strong>[0-9 ]+ دج</strong></span></div>'
+    r'|<div class="price-row"><span>السعر النهائي: <strong>([0-9 ]+) دج</strong></span></div>')
 
 counts = {'big': 0, 'light': 0}
 cat_counts = {}
@@ -102,25 +114,26 @@ for m in card_re.finditer(html):
 out.append(html[last:])
 html = ''.join(out)
 
-# Update commission rows per product size
-# First map each card to its new commission value, in document order.
+# Rewrite price rows to final price only (no commission text).
+# First map each card to its size, in document order.
 card_sizes = re.findall(r'data-size="(light|big)"', html)
-comm_matches = list(commission_re.finditer(html))
-assert len(card_sizes) == len(comm_matches) == n_cards, (len(card_sizes), len(comm_matches), n_cards)
+price_matches = list(price_re.finditer(html))
+assert len(card_sizes) == len(price_matches) == n_cards, (len(card_sizes), len(price_matches), n_cards)
 
-def comm_repl(m, size):
-    before = int(m.group(1).replace(' ', ''))
-    extra = 500 if size == 'light' else 1000
-    after = before + extra
-    return ('<div class="commission-row"><span>قبل العمولة: <strong>%s دج</strong></span>'
-            '<span>بعد العمولة (+%d): <strong>%s دج</strong></span></div>'
-            % (fmt(before), extra, fmt(after)))
+def price_repl(m, size):
+    if m.group(2) is not None:
+        final = int(m.group(2).replace(' ', ''))  # already final: unchanged
+    else:
+        base = int(m.group(1).replace(' ', ''))
+        final = base + (500 if size == 'light' else 1000)
+    return ('<div class="price-row"><span>السعر النهائي: <strong>%s دج</strong></span></div>'
+            % fmt(final))
 
 new_html = []
 last = 0
-for m, size in zip(comm_matches, card_sizes):
+for m, size in zip(price_matches, card_sizes):
     new_html.append(html[last:m.start()])
-    new_html.append(comm_repl(m, size))
+    new_html.append(price_repl(m, size))
     last = m.end()
 new_html.append(html[last:])
 html = ''.join(new_html)
