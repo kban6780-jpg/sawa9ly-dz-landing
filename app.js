@@ -367,12 +367,12 @@
       if (selectedProduct.items) {
         waLines.push('المنتجات:');
         selectedProduct.items.forEach(function (it) {
-          waLines.push('- ' + (it.name || it.product) + ' × ' + it.qty + ' = ' + fmtNum((it.priceNum || 0) * (it.qty || 0)) + ' دج (قبل العمولة ' + fmtNum(it.beforeNum || 0) + ' + عمولة ' + (it.commission || 500) + ')');
+          waLines.push('- ' + (it.name || it.product) + ' × ' + it.qty + ' = ' + fmtNum((it.priceNum || 0) * (it.qty || 0)) + ' دج');
         });
       } else {
-        waLines.push('المنتج: ' + selectedProduct.name + ' × ' + (singleQty || 1) + ' = ' + totalText + ' (قبل العمولة ' + fmtNum(selectedProduct.beforeNum || 0) + ' + عمولة ' + (selectedProduct.commission || 500) + ')');
+        waLines.push('المنتج: ' + selectedProduct.name + ' × ' + (singleQty || 1) + ' = ' + totalText);
       }
-      waLines.push('المجموع (بعد العمولة): ' + totalText);
+      waLines.push('المجموع: ' + totalText);
       var waUrl = waOrderUrl(waLines);
       order.wa_url = waUrl;
 
@@ -712,7 +712,6 @@
         li.innerHTML = '';
         li.appendChild(document.createTextNode(it.name + ' × ' + it.qty + ' = '));
         var _span = document.createElement('span'); _span.innerHTML = priceHTML(it.priceNum * it.qty); li.appendChild(_span);
-        li.appendChild(document.createTextNode(' (بعد العمولة، شامل العمولة ' + fmtNum(it.commission || 500) + ' دج)'));
         orderItemsList.appendChild(li);
       });
       var totLi = document.createElement('li');
